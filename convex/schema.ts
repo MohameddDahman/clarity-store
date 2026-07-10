@@ -35,7 +35,12 @@ export default defineSchema({
     ),
   }),
 
-  settings: defineTable({
-    shippingPrice: v.number(),
-  }),
+settings: defineTable({
+  shippingRates: v.array(
+    v.object({
+      governorate: v.string(),
+      price: v.number(),
+    })
+  ),
+}),
 });

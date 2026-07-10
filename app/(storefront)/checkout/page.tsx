@@ -20,7 +20,11 @@ export default function Checkout() {
     postalCode?: string;
   };
 
-  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({ mode: "onSubmit" });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormData>({ mode: "onSubmit" });
   const createOrder = useMutation(api.orders.createOrder);
   const { cart, totalPrice } = useContext(CartContext) ?? {
     cart: [],
@@ -28,10 +32,19 @@ export default function Checkout() {
   };
   const router = useRouter();
 
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
   const settings = useQuery(api.settings.getSettings);
-  const shippingPrice = settings?.shippingPrice ?? 0;
-  const grandTotal = totalPrice + shippingPrice
+
+  // get shipping price based on selected governorate
+  const [selectedGovernorate, setSelectedGovernorate] = useState("");
+
+  const shippingPrice =
+    settings?.shippingRates?.find((r) => r.governorate === selectedGovernorate)
+      ?.price ?? 0;
+
+  const grandTotal = totalPrice + shippingPrice;
   // Redirect if cart is empty
   if (cart.length === 0) {
     router.push("/");
@@ -56,11 +69,9 @@ export default function Checkout() {
         totalPrice: grandTotal,
       });
       setStatus("success");
-      
     } catch (error) {
       console.error(error);
       setStatus("error");
-      
     }
   }
 
@@ -81,8 +92,8 @@ export default function Checkout() {
             </p>
             <button
               onClick={() => {
-                setStatus("idle")
-                router.push("/")
+                setStatus("idle");
+                router.push("/");
               }}
               className="mt-4 bg-[#5c4a32] text-white px-8 py-3 text-xs uppercase tracking-widest"
             >
@@ -105,21 +116,29 @@ export default function Checkout() {
               <div className="w-full md:w-1/2 flex flex-col gap-1">
                 <label className="uppercase text-sm">first name</label>
                 <input
-                  {...register("firstName", { required: "First name is required" })}
+                  {...register("firstName", {
+                    required: "First name is required",
+                  })}
                   className={`w-full py-1 px-2 bg-gray-100 border-b focus:outline-none ${errors.firstName ? "border-b-red-500" : "focus:border-b-blue-500"}`}
                 />
                 {errors.firstName && (
-                  <p className="text-red-500 text-xs">{errors.firstName.message}</p>
+                  <p className="text-red-500 text-xs">
+                    {errors.firstName.message}
+                  </p>
                 )}
               </div>
               <div className="w-full md:w-1/2 flex flex-col gap-1">
                 <label className="uppercase text-sm">last name</label>
                 <input
-                  {...register("lastName", { required: "Last name is required" })}
+                  {...register("lastName", {
+                    required: "Last name is required",
+                  })}
                   className={`w-full py-1 px-2 bg-gray-100 border-b focus:outline-none ${errors.lastName ? "border-b-red-500" : "focus:border-b-blue-500"}`}
                 />
                 {errors.lastName && (
-                  <p className="text-red-500 text-xs">{errors.lastName.message}</p>
+                  <p className="text-red-500 text-xs">
+                    {errors.lastName.message}
+                  </p>
                 )}
               </div>
             </div>
@@ -138,7 +157,9 @@ export default function Checkout() {
                 className={`w-full py-1 px-2 bg-gray-100 border-b focus:outline-none ${errors.customerPhone ? "border-b-red-500" : "focus:border-b-blue-500"}`}
               />
               {errors.customerPhone && (
-                <p className="text-red-500 text-xs">{errors.customerPhone.message}</p>
+                <p className="text-red-500 text-xs">
+                  {errors.customerPhone.message}
+                </p>
               )}
             </div>
 
@@ -157,13 +178,20 @@ export default function Checkout() {
             {/* Governorate + City + Postal */}
             <div className="flex flex-col md:flex-row items-start gap-4">
               <div className="flex flex-col w-full md:w-1/2 gap-1">
-                <label className="text-xs uppercase text-gray-400">Governorate</label>
+                <label className="text-xs uppercase text-gray-400">
+                  Governorate
+                </label>
                 <select
-                  {...register("governorate", { required: "Please select a governorate" })}
+                  {...register("governorate", {
+                    required: "Please select a governorate",
+                  })}
                   className={`bg-gray-100 border-b focus:outline-none py-2 px-1 cursor-pointer ${errors.governorate ? "border-b-red-500" : "focus:border-b-blue-500"}`}
                   defaultValue=""
+                   onChange={(e) => setSelectedGovernorate(e.target.value)}
                 >
-                  <option value="" disabled>Select Governorate</option>
+                  <option value="" disabled>
+                    Select Governorate
+                  </option>
                   <option value="cairo">Cairo</option>
                   <option value="alexandria">Alexandria</option>
                   <option value="giza">Giza</option>
@@ -193,7 +221,9 @@ export default function Checkout() {
                   <option value="south_sinai">South Sinai</option>
                 </select>
                 {errors.governorate && (
-                  <p className="text-red-500 text-xs">{errors.governorate.message}</p>
+                  <p className="text-red-500 text-xs">
+                    {errors.governorate.message}
+                  </p>
                 )}
               </div>
 
@@ -232,7 +262,9 @@ export default function Checkout() {
                 disabled={status === "loading"}
                 className="w-full bg-[#5c4a32] text-white py-4 uppercase tracking-widest disabled:opacity-50 text-xs mt-4"
               >
-                {status === "loading" ? "Placing order..." : "Complete Purchase"}
+                {status === "loading"
+                  ? "Placing order..."
+                  : "Complete Purchase"}
               </button>
             </div>
           </form>
@@ -258,7 +290,9 @@ export default function Checkout() {
                   </div>
                   <div className="flex flex-col">
                     <p className="text-sm text-gray-700">{item.name}</p>
-                    <p className="text-xs text-gray-400 uppercase">{item.subtitle}</p>
+                    <p className="text-xs text-gray-400 uppercase">
+                      {item.subtitle}
+                    </p>
                     <p className="text-sm text-gray-600 mt-1">
                       L.E {(item.price * item.quantity).toLocaleString()}
                     </p>
@@ -272,12 +306,20 @@ export default function Checkout() {
             <div className="flex flex-col gap-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-500">Subtotal</span>
-                <span className="text-gray-700">L.E {totalPrice.toLocaleString()}</span>
+                <span className="text-gray-700">
+                  L.E {totalPrice.toLocaleString()}
+                </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Shipping</span>
-                <span className="text-gray-700">{shippingPrice}</span>
-              </div>
+            <div className="flex justify-between">
+  <span className="text-gray-500">Shipping</span>
+  <span className="text-gray-700">
+    {selectedGovernorate
+      ? shippingPrice === 0
+        ? "Free"
+        : `L.E ${shippingPrice.toLocaleString()}`
+      : "Select governorate"}
+  </span>
+</div>
             </div>
 
             <div className="border-t border-gray-200" />

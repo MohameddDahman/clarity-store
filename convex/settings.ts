@@ -8,14 +8,21 @@ export const getSettings = query({
   },
 });
 
-export const updateShippingPrice = mutation({
-  args: { shippingPrice: v.number() },
+export const updateShippingRates = mutation({
+  args: {
+    shippingRates: v.array(
+      v.object({
+        governorate: v.string(),
+        price: v.number(),
+      })
+    ),
+  },
   handler: async (ctx, args) => {
     const settings = await ctx.db.query("settings").first();
     if (settings) {
-      await ctx.db.patch(settings._id, { shippingPrice: args.shippingPrice });
+      await ctx.db.patch(settings._id, { shippingRates: args.shippingRates });
     } else {
-      await ctx.db.insert("settings", { shippingPrice: args.shippingPrice });
+      await ctx.db.insert("settings", { shippingRates: args.shippingRates });
     }
   },
 });

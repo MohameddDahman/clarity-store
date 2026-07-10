@@ -24,13 +24,10 @@ export default function Cart() {
   };
 
   const products = useQuery(api.products.getProducts);
-  const settings = useQuery(api.settings.getSettings);
-  const shippingPrice = settings?.shippingPrice ?? 0;
-  const grandTotal = totalPrice + shippingPrice;
 
   const suggestedProducts = products?.filter(
     (product) => !cart.some((item) => item._id === product._id)
-  );
+  ).slice(0,4);
 
   if (cart.length === 0) {
     return (
@@ -106,26 +103,19 @@ export default function Cart() {
         </div>
 
         {/* Order Summary */}
-        <div className="bg-gray-50 flex flex-col justify-between p-6 w-full md:w-1/4 md:max-h-[450px]">
+        <div className="bg-gray-50 flex flex-col justify-between p-6 w-full md:w-1/4 md:max-h-[400px]">
           <h1 className="border-b pb-4">Order Summary</h1>
           <div className="flex flex-col gap-1 border-b pb-6 mt-4">
             <p className="flex items-center justify-between text-sm">
               <span>Subtotal</span>
               <span>L.E {totalPrice.toLocaleString()}</span>
             </p>
-            <p className="flex items-center justify-between text-sm">
-              <span>Shipping</span>
-              <span>
-                {shippingPrice === 0
-                  ? "Free"
-                  : `L.E ${shippingPrice.toLocaleString()}`}
-              </span>
-            </p>
+           
           </div>
           <p className="flex items-center justify-between mt-4">
             <span>Total</span>
             <span className="text-2xl md:text-4xl text-gray-600">
-              L.E {grandTotal.toLocaleString()}
+              L.E {totalPrice.toLocaleString()}
             </span>
           </p>
           <Link
