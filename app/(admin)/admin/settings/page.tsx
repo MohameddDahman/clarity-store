@@ -16,10 +16,8 @@ export default function AdminSettings() {
   const settings = useQuery(api.settings.getSettings);
   const updateShippingRates = useMutation(api.settings.updateShippingRates);
   const [saved, setSaved] = useState(false);
-
   const [rates, setRates] = useState<Record<string, number>>({});
 
-  // Initialize rates from settings when loaded
   const currentRates = settings?.shippingRates ?? [];
 
   function getRate(governorate: string) {
@@ -51,14 +49,14 @@ export default function AdminSettings() {
         Shipping Settings
       </h1>
 
-      <div className="max-w-xl flex flex-col gap-3 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8 max-w-2xl">
         {governorates.map((gov) => (
-          <div key={gov} className="flex items-center justify-between gap-4">
-            <label className="text-xs uppercase tracking-widest text-gray-500 w-40 capitalize">
+          <div key={gov} className="flex items-center gap-3">
+            <label className="text-xs uppercase tracking-widest text-gray-500 w-32 flex-shrink-0 capitalize">
               {gov.replace(/_/g, " ")}
             </label>
             <div className="flex items-center gap-2 flex-1">
-              <span className="text-xs text-gray-400">L.E</span>
+              <span className="text-xs text-gray-400 flex-shrink-0">L.E</span>
               <input
                 type="number"
                 value={getRate(gov)}
@@ -72,7 +70,7 @@ export default function AdminSettings() {
 
       <button
         onClick={handleSave}
-        className="bg-[#5c4a32] text-white py-4 px-8 uppercase tracking-widest hover:bg-[#4a3a28] transition-colors text-sm"
+        className="w-full md:w-auto bg-[#5c4a32] text-white py-4 px-8 uppercase tracking-widest hover:bg-[#4a3a28] transition-colors text-sm"
       >
         {saved ? "Saved!" : "Save Changes"}
       </button>
